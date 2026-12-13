@@ -25,6 +25,31 @@ class GuiUrl(Schema):
     url = fields.Url()
 
 
+class ResourceNames(fields.List):
+    """xmltodict returns a string for one resource and a list for several."""
+
+    def _deserialize(self, value, attr, data, **kwargs):
+        if isinstance(value, str):
+            value = [value]
+        return super()._deserialize(value, attr, data, **kwargs)
+
+
+class ResourceBackoff(fields.Nested):
+    """Keep the original dictionary for hosts with just one resource."""
+
+    def _deserialize(self, value, attr, data, partial=None, **kwargs):
+        if isinstance(value, list):
+            return self.schema.load(
+                value, many=True, partial=partial, unknown=self.unknown
+            )
+        return super()._deserialize(value, attr, data, partial=partial, **kwargs)
+
+    def _serialize(self, nested_obj, attr, obj, **kwargs):
+        if isinstance(nested_obj, list):
+            return self.schema.dump(nested_obj, many=True)
+        return super()._serialize(nested_obj, attr, obj, **kwargs)
+
+
 class ProjectState(Schema):
     cpid_time = fields.Float()
     cross_project_id = fields.Str(allow_none=True)
@@ -51,6 +76,10 @@ class ProjectState(Schema):
     next_rpc_time = fields.Float()
     njobs_error = fields.Int()
     njobs_success = fields.Int()
+    no_rsc_ams = ResourceNames(fields.Str())
+    no_rsc_apps = ResourceNames(fields.Str())
+    no_rsc_config = ResourceNames(fields.Str())
+    no_rsc_pref = ResourceNames(fields.Str())
     nrpc_failures = fields.Int()
     project_dir = fields.Str()
     project_files_downloaded_time = fields.Float()
@@ -59,8 +88,8 @@ class ProjectState(Schema):
     rec_time = fields.Float()
     resource_share = fields.Float()
     rpc_seqno = fields.Int()
-    rsc_backoff_interval = fields.Nested(RscBackoffInterval())
-    rsc_backoff_time = fields.Nested(RscBackoffTime())
+    rsc_backoff_interval = ResourceBackoff(RscBackoffInterval())
+    rsc_backoff_time = ResourceBackoff(RscBackoffTime())
     sched_priority = fields.Float()
     sched_rpc_pending = fields.Int()
     scheduler_rpc_in_progress = fields.Bool()
@@ -76,6 +105,7 @@ class ProjectState(Schema):
     user_name = fields.Str(allow_none=True)
     user_total_credit = fields.Float()
     userid = fields.Int()
+    venue = fields.Str(allow_none=True)
 
     @pre_load
     def _a_create_keys(self, data, **kwargs):
