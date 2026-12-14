@@ -26,6 +26,7 @@ from .projects import (
 from .results import old_results, results
 from .stats import daily_network_transfers, project_stats
 from .status import (
+    acct_mgr_info,
     cc_status,
     client_state,
     disk_stats,
@@ -130,6 +131,9 @@ class Boinc:
 
     def get_screensaver_tasks(self) -> dict:
         return screensaver_tasks(client=self.rpc_client)
+
+    def get_account_manager_info(self) -> dict:
+        return acct_mgr_info(client=self.rpc_client)
 
     ########
     # Tasks
