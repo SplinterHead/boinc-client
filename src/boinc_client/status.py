@@ -1,6 +1,7 @@
 import xmltodict
 
 from boinc_client.clients.rpc_client import RpcClient
+from boinc_client.models.acct_mgr_info import AcctMgrInfo
 from boinc_client.models.cc_status import CCStatus
 from boinc_client.models.client_state import ClientState
 from boinc_client.models.disk_stats import DiskUsage
@@ -74,3 +75,10 @@ def screensaver_tasks(client: RpcClient) -> dict:
     rpc_resp = client.make_request("<get_screensaver_tasks/>")
     rpc_json = xmltodict.parse(rpc_resp, force_list=("result",))
     return ScreensaverTasks().load(rpc_json)
+
+
+def acct_mgr_info(client: RpcClient) -> dict:
+    """Get account manager information."""
+    rpc_resp = client.make_request("<acct_mgr_info/>")
+    rpc_json = xmltodict.parse(rpc_resp)
+    return AcctMgrInfo().load(rpc_json)
