@@ -60,9 +60,8 @@ class RpcClient:
         return auth2_resp[0].tag
 
     def make_request(self, req_str: str) -> str:
-        self._call_lock.acquire()
-        response = self._call(req_string=req_str)
-        self._call_lock.release()
+        with self._call_lock:
+            response = self._call(req_string=req_str)
         return re.sub("<(/)?boinc_gui_rpc_reply>(\\n)?", "", response)
 
     def _call(self, req_string: str) -> str:
