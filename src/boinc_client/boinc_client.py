@@ -23,7 +23,7 @@ from .projects import (
     suspend_project,
     update_project,
 )
-from .results import old_results, results
+from .results import abort_result, old_results, results, resume_result, suspend_result
 from .stats import daily_network_transfers, project_stats
 from .status import (
     cc_status,
@@ -94,6 +94,15 @@ class Boinc:
 
     def get_old_results(self) -> dict:
         return old_results(client=self.rpc_client)
+
+    def abort_result(self, project_url: str, name: str) -> dict:
+        return abort_result(self.rpc_client, project_url, name)
+
+    def suspend_result(self, project_url: str, name: str) -> dict:
+        return suspend_result(self.rpc_client, project_url, name)
+
+    def resume_result(self, project_url: str, name: str) -> dict:
+        return resume_result(self.rpc_client, project_url, name)
 
     ########
     # Stats
