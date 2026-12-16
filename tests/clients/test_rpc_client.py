@@ -106,6 +106,20 @@ def test_client_can_make_custom_calls(mocker):
     m_call.assert_called_once_with(req_string="<mock_call/>")
 
 
+def test_make_request_releases_lock_after_call_error(mock_rpc_client, mocker):
+    def fail_call(req_string: str):
+        assert mock_rpc_client._call_lock.locked()
+        raise ConnectionResetError("broken connection")
+
+    m_call = mocker.patch.object(mock_rpc_client, "_call", side_effect=fail_call)
+
+    with pytest.raises(ConnectionResetError, match="broken connection"):
+        mock_rpc_client.make_request("<mock_call/>")
+
+    m_call.assert_called_once_with(req_string="<mock_call/>")
+    assert not mock_rpc_client._call_lock.locked()
+
+
 def test_client_removes_default_wrapper_tag(mocker):
     mocker.patch("socket.socket.connect_ex", return_value=0)
     mocker.patch(
