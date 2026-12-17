@@ -35,6 +35,7 @@ from .status import (
     screensaver_tasks,
     simple_gui_info,
 )
+from .transfers import abort_file_transfer, retry_file_transfer
 from .versions import client_update, client_version
 
 
@@ -121,6 +122,12 @@ class Boinc:
 
     def get_file_transfers(self) -> dict:
         return file_transfers(client=self.rpc_client)
+
+    def abort_file_transfer(self, project_url: str, filename: str) -> dict:
+        return abort_file_transfer(self.rpc_client, project_url, filename)
+
+    def retry_file_transfer(self, project_url: str, filename: str) -> dict:
+        return retry_file_transfer(self.rpc_client, project_url, filename)
 
     def get_host_info(self) -> dict:
         return host_info(client=self.rpc_client)
