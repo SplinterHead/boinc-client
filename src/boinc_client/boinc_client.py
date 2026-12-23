@@ -7,6 +7,7 @@ from .preferences import (
     get_global_prefs_file,
     get_global_prefs_override,
     get_global_prefs_working,
+    read_cc_config,
     read_global_prefs_override,
     set_global_prefs_override,
     update_global_prefs_override,
@@ -169,6 +170,9 @@ class Boinc:
 
     def read_global_prefs_override(self) -> dict:
         return read_global_prefs_override(self.rpc_client)
+
+    def read_cc_config(self) -> dict:
+        return read_cc_config(self.rpc_client)
 
     def set_cpu_run_mode(self, run_mode: str, duration: int = 0) -> dict:
         return set_cpu_run_mode(self.rpc_client, run_mode, duration)
