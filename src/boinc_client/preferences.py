@@ -77,6 +77,22 @@ def read_global_prefs_override(client: RpcClient):
     return GenericResponse().load(rpc_json)
 
 
+def read_cc_config(client: RpcClient) -> dict:
+    """Instruct BOINC client to reread cc_config.xml."""
+    logger.info("Instructing BOINC Client to reread cc_config.xml")
+    rpc_resp = client.make_request("<read_cc_config/>")
+    # Restore a root because BOINC can append <result> siblings to <success/>.
+    rpc_json = xmltodict.parse(f"<response>{rpc_resp}</response>")["response"]
+    if not isinstance(rpc_json, dict):
+        raise ValidationError("Expected XML elements in read_cc_config response.")
+    keys = list(rpc_json)
+    if keys in (["success"], ["success", "result"]) and rpc_json["success"] is None:
+        rpc_json.pop("result", None)
+    elif keys != ["error"]:
+        raise ValidationError("Invalid read_cc_config response shape.")
+    return GenericResponse().load(rpc_json)
+
+
 ############
 # Helpers
 ############
