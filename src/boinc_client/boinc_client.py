@@ -1,5 +1,6 @@
 from boinc_client.clients.rpc_client import RpcClient
 
+from .benchmarks import run_benchmarks
 from .messages import get_all_notices, message_count, messages, public_notices
 from .modes import set_cpu_run_mode, set_gpu_run_mode, set_network_mode
 from .network import get_proxy_settings
@@ -43,6 +44,17 @@ class Boinc:
 
     def __init__(self, rpc_client: RpcClient):
         self.rpc_client = rpc_client
+
+    #############
+    # Benchmarks
+    #############
+    def run_benchmarks(self) -> dict:
+        """Ask BOINC to run CPU benchmarks on an authorized connection.
+
+        Success acknowledges the request even if benchmarks are already
+        running. The response contains no timing or benchmark results.
+        """
+        return run_benchmarks(client=self.rpc_client)
 
     ###########
     # Messages
