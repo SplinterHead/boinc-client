@@ -2,7 +2,7 @@ from boinc_client.clients.rpc_client import RpcClient
 
 from .messages import get_all_notices, message_count, messages, public_notices
 from .modes import set_cpu_run_mode, set_gpu_run_mode, set_network_mode
-from .network import get_proxy_settings
+from .network import get_proxy_settings, network_available
 from .preferences import (
     get_global_prefs_file,
     get_global_prefs_override,
@@ -181,3 +181,6 @@ class Boinc:
 
     def get_proxy_settings(self) -> dict:
         return get_proxy_settings(self.rpc_client)
+
+    def network_available(self) -> dict:
+        return network_available(self.rpc_client)
