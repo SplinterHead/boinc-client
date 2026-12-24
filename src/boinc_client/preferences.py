@@ -1,4 +1,5 @@
 import logging
+import re
 
 import xmltodict
 from marshmallow import ValidationError
@@ -10,6 +11,23 @@ from boinc_client.models.global_preferences import GlobalPreferences
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(filename="boinc_client.log", encoding="utf-8", level=logging.DEBUG)
+
+
+def set_language(client: RpcClient, language: str) -> dict:
+    """Report a language code to an authorized BOINC client."""
+    if not isinstance(language, str):
+        raise TypeError("language must be a string")
+    pattern = r"[A-Za-z]+(?:[_-][A-Za-z0-9]+)*"
+    # BOINC stores language in char language[16] (15 bytes plus null terminator).
+    if len(language) > 15 or not re.fullmatch(pattern, language):
+        raise ValueError("invalid language code")
+    logger.info("Setting language")
+    rpc_resp = client.make_request(
+        f"<set_language><language>{language}</language></set_language>"
+    )
+    rpc_json = xmltodict.parse(rpc_resp)
+    logger.debug(rpc_json)
+    return GenericResponse().load(rpc_json)
 
 
 def get_global_prefs_file(client: RpcClient) -> dict:

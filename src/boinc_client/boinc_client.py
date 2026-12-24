@@ -9,6 +9,7 @@ from .preferences import (
     get_global_prefs_working,
     read_global_prefs_override,
     set_global_prefs_override,
+    set_language,
     update_global_prefs_override,
 )
 from .projects import (
@@ -152,6 +153,15 @@ class Boinc:
     ##############
     # Preferences
     ##############
+    def set_language(self, language: str) -> dict:
+        """Report a language code to an authorized BOINC client.
+
+        Sends a 1-15 byte ASCII code (``char language[16]``), such as ``en``,
+        ``pt_BR``, ``zh-Hant``, or ``es_419``, over an authorized RPC
+        connection. BOINC stores the code without guaranteeing translations.
+        """
+        return set_language(self.rpc_client, language)
+
     def get_global_prefs_file(self) -> dict:
         return get_global_prefs_file(self.rpc_client)
 
